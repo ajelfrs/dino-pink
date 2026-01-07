@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Pink 🦖</title>
+    <style>
+        /* --- CSS: Bagian Tampilan --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fce4ec; /* Background pink muda */
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        #chat-container {
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            height: 100%;
+            position: relative;
+        }
+
+        /* Header Chat */
+        header {
+            background-color: #ff80ab; /* Pink lebih tua */
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background: white;
+        }
+
+        header h1 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        header span {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Area Chat */
+        #chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-image: url('https://www.transparenttextures.com/patterns/cubes.png'); /* Pattern halus */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Bubble Chat */
+                /* --- CSS UPDATE: Layout Chat dengan Avatar --- */
+        
+        /* Container per baris chat */
+        .message-row {
+            display: flex;
+            align-items: flex-end; /* Avatar sejajar bawah bubble */
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        /* Posisi User (Kanan) */
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        /* Foto Profil Dino Kecil di Chat */
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 8px; /* Jarak avatar ke bubble */
+            border: 2px solid #ff80ab;
+            background: white;
+            flex-shrink: 0; /* Biar gambar gak gepeng */
+            animation: popIn 0.3s ease-out;
+        }
+
+        /* Bubble Chat Style Lama tapi di-tweak dikit */
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            animation: popIn 0.3s ease-out;
+        }
+
+        .bot-message {
+            background-color: #fff;
+            color: #333;
+            border-top-left-radius: 5px; /* Lancip dikit deket avatar */
+        }
+
+        .user-message {
+            background-color: #ff80ab;
+            color: white;
+            border-bottom-right-radius: 5px;
+            margin-right: 5px; /* Jarak dikit dari pinggir layar */
+        }
+
+
+        /* Area Tombol Pilihan */
+        #input-area {
+            padding: 15px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .option-btn {
+            background-color: #ff80ab;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Animasi Muncul */
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Foto/Sticker */
+        .sticker {
+            width: 100%;
+            max-width: 150px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chat-container">
+        <header>
+            <img src="dino.jpg" alt="Dino">
+            <div>
+                <h1>Mr. Dino Pink 🦖</h1>
+                <span>Online</span>
+            </div>
+        </header>
+
+        <div id="chat-box">
+            </div>
+
+        <div id="input-area">
+            </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT: Logic Chat ---
+
+        const chatBox = document.getElementById('chat-box');
+        const inputArea = document.getElementById('input-area');
+
+        // Data Percakapan (Edit kata-katanya di sini Bro!)
+        const conversation = {
+            step1: {
+                text: "Alooo Nisaaaa! Aku boneka Dino Pink yang selalu nemenin kamu",
+                options: [
+                    { text: "Oooo, iyaa", next: 'step2' },
+                    { text: "Ih lucu banget!", next: 'step2' }
+                ]
+            },
+            step2: {
+                text: "Hehe, aku ada sesuatu nih buat kamu",
+                options: [
+                    { text: "Apaan tuh?", next: 'step3' },
+                    { text: "Kasih tau dong", next: 'step3' }
+                ]
+            },
+            step3: {
+                text: "Nih ya, aku kasih tau, Azel nitip pesan buat kamu. Pesannya 'Makasih udah jadi alesan aku senyum tiap hari. Makasih udah mau nerima semua kekuranganku. Maaf kalo sifatku bikin kamu kesel terus, tapi aku gaada niatan jahat sama kamu koo. Semoga kita bisa sama-sama terus. Aku punya satu permintaan buat kamu, tolongg perbaikii sikap kamu yaa, akuu mohonn bangett. Soalnya aku lemah kalo soal perasaan, gampang nangis. Tolong jaga perasaanku yaa, tolong hargain aku, aku juga pengen tau rasanya disayang sama pasangan. Dari dulu aku ga pernah ngerasain disayang sama pasangan, mungkin di awal emang disayang, tapi lama lama zonk. Dari dulu selalu mencintai sendirian, selalu disuruh sabar, selalu maafin kesalahan. Sebenernya aku orangnya suka banget kalo dimanja, tapi aku orangnya emang pemalu. Bahkan liburan kemarin, aku berusaha ngajak kamu main, tapi kamu nolak, it's ok, aku nahan semua kangenku, walaupun rasanya sakit banget. And, tolong yaa kalo ngepap yang bener, jangan sekali lihat, emangnya kamu masih nganggep aku orang asing? Aku tuh orangnya seneng banget kalo dipap.\n\n Tolong dirubah yaa sayangg, ini permintaan aku, tolong dikabulin. Aku udah ngejauhin apa yang ga kamu sukai, jadi aku cuma minta kamu kabulin permintaan aku ini.\n\n I LOVE U❤️❤️'",
+                // Bisa tambah gambar/gif di sini kalau mau
+                image: "https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUycWtvem9sN2xqb3V5dzl4bHl3bHpkYnM4bmF6MDVvZ3pqbXlqdHl5diZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fvwFR3on8g27C7BKu1/giphy.gif",
+            
+            },
+            step5: {
+                text: "Yey! Simpen bonekanya baik-baik ya. Anggep aja itu dia yang lagi nemenin kamu. Dadah! 👋",
+                options: [] // Tidak ada tombol lagi, chat selesai
+            }
+        };
+
+        // Fungsi Mulai Chat
+        function startChat() {
+            botType('step1');
+        }
+
+        // Fungsi Bot Ngetik (biar ada delay dikit kaya real)
+                // Link Foto Profil Dino (Ganti link ini kalau mau pake foto boneka asli)
+        const botAvatarUrl = "dino.jpg";
+
+        // Fungsi Bot Ngetik (Update: Ada Avatarnya)
+        function botType(stepId) {
+            inputArea.innerHTML = ''; 
+            
+            // Bikin container buat loading ngetik
+            const loadingRow = document.createElement('div');
+            loadingRow.className = 'message-row bot';
+            
+            // Avatar Dino pas ngetik
+            const avatar = document.createElement('img');
+            avatar.src = botAvatarUrl;
+            avatar.className = 'avatar';
+            
+            // Bubble "Sedang mengetik..."
+            const typingBubble = document.createElement('div');
+            typingBubble.className = 'message bot-message';
+            typingBubble.innerHTML = '<i style="color: #aaa; font-size: 12px;">Sedang mengetik...</i>';
+
+            loadingRow.appendChild(avatar);
+            loadingRow.appendChild(typingBubble);
+            chatBox.appendChild(loadingRow);
+            scrollToBottom();
+
+            setTimeout(() => {
+                // Hapus loading ngetik
+                chatBox.removeChild(loadingRow);
+                
+                // Ambil data percakapan
+                const stepData = conversation[stepId];
+                
+                // 1. Munculin Gambar Sticker (Kalau ada)
+                if (stepData.image) {
+                    const imgRow = document.createElement('div');
+                    imgRow.className = 'message-row bot';
+                    
+                    const imgAvatar = document.createElement('img');
+                    imgAvatar.src = botAvatarUrl;
+                    imgAvatar.className = 'avatar';
+
+                    const imgBubble = document.createElement('div');
+                    imgBubble.className = 'message bot-message';
+                    imgBubble.style.padding = '5px'; // Padding kecil buat gambar
+                    
+                    const sticker = document.createElement('img');
+                    sticker.src = stepData.image;
+                    sticker.className = 'sticker';
+                    
+                    imgBubble.appendChild(sticker);
+                    imgRow.appendChild(imgAvatar);
+                    imgRow.appendChild(imgBubble);
+                    chatBox.appendChild(imgRow);
+                }
+
+                // 2. Munculin Text Utama
+                addMessage(stepData.text, 'bot');
+
+                // 3. Munculin Tombol
+                if (stepData.options.length > 0) {
+                    stepData.options.forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.className = 'option-btn';
+                        btn.innerText = opt.text;
+                        btn.onclick = () => handleUserResponse(opt.text, opt.next);
+                        inputArea.appendChild(btn);
+                    });
+                }
+                scrollToBottom();
+            }, 2000); // Delay agak lama dikit biar kerasa ngetik
+        }
+
+        // Fungsi Tambah Pesan (Update: Logic Avatar)
+        function addMessage(text, sender) {
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}`;
+
+            // Kalau yang chat BOT, tambahin avatar di kiri
+            if (sender === 'bot') {
+                const avatar = document.createElement('img');
+                avatar.src = botAvatarUrl;
+                avatar.className = 'avatar';
+                row.appendChild(avatar);
+            }
+
+            const bubble = document.createElement('div');
+            bubble.className = `message ${sender}-message`;
+            bubble.innerText = text;
+
+            row.appendChild(bubble);
+            chatBox.appendChild(row);
+            scrollToBottom();
+        }
+
+
+        // Fungsi Handle Jawaban User
+        function handleUserResponse(text, nextStep) {
+            addMessage(text, 'user');
+            inputArea.innerHTML = ''; // Hapus tombol setelah diklik
+            botType(nextStep); // Panggil bot lagi
+        }
+
+
+        // Scroll otomatis ke bawah
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Jalankan saat web dibuka
+        window.onload = startChat;
+
+    </script>
+</body>
+</html>
